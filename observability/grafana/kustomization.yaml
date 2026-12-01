@@ -5,7 +5,7 @@ namespace: observability
 helmCharts:
   - name: grafana
     repo: https://grafana-community.github.io/helm-charts
-    version: 10.5.15
+    version: 10.7.0
     includeCRDs: true
     releaseName: grafana
     namespace: observability
