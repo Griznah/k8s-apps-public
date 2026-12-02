@@ -12,6 +12,11 @@ grafana.ini:
     token_url: https://id.example.com/api/oidc/token
     api_url: https://id.example.com/api/oidc/userinfo
     role_attribute_path: "contains(groups[*], 'admins') && 'Admin' || 'Viewer'"
+    ***REMOVED*** Pin the defaults the role mapping depends on — a future upgrade must not
+    ***REMOVED*** flip them silently (admins->Admin, non-admins->Viewer fallback, Admin
+    ***REMOVED*** re-applied on every login).
+    role_attribute_strict: false
+    skip_org_role_sync: false
     allow_sign_up: true
 
 envValueFrom:
