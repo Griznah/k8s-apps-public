@@ -9,5 +9,12 @@
   ],
   "prHourlyLimit": 10,
   "schedule": "* 5-23 * * *",
-  "ignoreTests": true
+  "ignoreTests": true,
+  "packageRules": [
+    {
+      "description": "grafana chart version does not track app major (chart 12.x ships app 13.x) — an app-major sqlite migration must never automerge",
+      "matchDepNames": ["grafana"],
+      "automerge": false
+    }
+  ]
 }
