@@ -5,6 +5,38 @@ configs:
     users.anonymous.enabled: "false"
     timeout.reconciliation: "60s"
     url: https://argocd.k8s.example.com
+    ***REMOVED*** Velero copies Schedule annotations (incl. ArgoCD tracking-id) onto each Backup it creates, so
+    ***REMOVED*** every run is health-checked. Failed Backups live for their TTL (7d–180d) and the built-in
+    ***REMOVED*** check has no age logic → one transient failure = Degraded for weeks. Box it to 24h (one daily
+    ***REMOVED*** interval); older failures report Healthy with their phase+time as the message.
+    resource.customizations: |
+      velero.io/Backup:
+        health.lua: |
+          local os = require("os")
+          local hs = { status = "Progressing", message = "Waiting for backup to be processed" }
+          if obj.status ~= nil and obj.status.phase ~= nil then
+            local phase = obj.status.phase
+            if phase == "Completed" then
+              hs.status = "Healthy"
+              hs.message = "Backup completed"
+            elseif phase == "FailedValidation" or phase == "Failed" or phase == "PartiallyFailed"
+                or phase == "WaitingForPluginOperationsPartiallyFailed" or phase == "FinalizingPartiallyFailed" then
+              hs.status = "Degraded"
+              hs.message = obj.status.failureReason or phase
+              -- ArgoCD sandbox: no string lib, no global os. Velero writes RFC3339 UTC (fixed width),
+              -- so plain string compare works.
+              local started = obj.status.startTimestamp or obj.metadata.creationTimestamp
+              local cutoff = os.date("!%Y-%m-%dT%H:%M:%SZ", os.time() - 86400)
+              if started ~= nil and started < cutoff then
+                hs.status = "Healthy"
+                hs.message = phase .. " (" .. started .. "), older than 24h"
+              end
+            else
+              hs.status = "Progressing"
+              hs.message = phase
+            end
+          end
+          return hs
     ***REMOVED*** OIDC via Pocket-ID (https://id.example.com). clientSecret resolved from
     ***REMOVED*** Secret argocd-oidc-pocketid (ksops, secrets/argocd-oidc-pocketid.yaml).
     ***REMOVED*** NOTE: keep exactly ONE top-level `configs:` block — helm/YAML last-wins
