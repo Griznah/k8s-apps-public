@@ -8,9 +8,11 @@ metadata:
 spec:
   jobName: oms-plex-ext-host
   ***REMOVED*** node_exporter 1.5.0 on `oms-plex-ext` (system unit node_exporter.service, *:9100)
-  ***REMOVED*** — ran unscraped until 2026-12-03. Same host + labels as the plex-exporter scrape
+  ***REMOVED*** — ran unscraped until 2026-12-04. Same host + labels as the plex-exporter scrape
   ***REMOVED*** (vmss-plex-exporter.yaml, which explains the jumbo-VLAN target choice).
-  ***REMOVED*** Gives the Plex box host CPU/RAM/disk next to the Plex Exporter dashboard.
+  ***REMOVED*** Consumed by the `Local` grafana folder's Linux Hosts Metrics Base dashboard (its
+  ***REMOVED*** job/host dropdowns over node_boot_time_seconds / node_time_seconds); the Plex
+  ***REMOVED*** Exporter dashboard does NOT read node_* (its host panels use plex_host_* from Plex Pass).
   targetEndpoints:
     - targets:
         - 10.0.250.145:9100
