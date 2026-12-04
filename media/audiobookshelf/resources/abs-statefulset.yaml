@@ -15,7 +15,7 @@ spec:
   template:
     metadata:
       annotations:
-        backup.velero.io/backup-volumes: abs-config,abs-metadata
+        backup.velero.io/backup-volumes: abs-config ***REMOVED*** abs-metadata = rebuildable library cache, not backed up
       labels:
         name: audiobookshelf
         app: audiobookshelf

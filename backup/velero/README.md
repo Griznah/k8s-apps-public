@@ -8,13 +8,16 @@ cluster.
 
 | Schedule | Scope | Cadence | TTL |
 |---|---|---|---|
-| `apps-daily` | namespaces `audiobookshelf`, `downloads`, `starrs` (objects + **config PVC only**) | daily 02:00 | 7 d |
-| `apps-weekly` | same | Sun 02:30 | 4 w |
-| `apps-monthly` | same | 1st 03:00 | 6 mo |
-| `infra-secrets-daily` | `secrets` only in `cert-manager`, `csi-proxmox`, `gateway`, `argo-system`, `kube-system` | daily 03:30 | 14 d |
+| `apps-daily` | namespaces `audiobookshelf`, `downloads`, `starrs`, `ntfy`, `copyparty`, `wowmin`, `observability` (objects + **opt-in PVCs only**, see below) | daily 02:00 UTC | 7 d |
+| `apps-weekly` | same | Sun 02:30 UTC | 4 w |
+| `apps-monthly` | same | 1st 03:00 UTC | 180 d |
+| `infra-secrets-daily` | `secrets` only in `cert-manager`, `csi-proxmox`, `gateway`, `argo-system`, `kube-system` | daily 03:30 UTC | 14 d |
+
+Times are UTC (Velero evaluates cron in the server's timezone): 02:00 UTC = 03:00 CET.
 
 Excluded by design: `absa-ac`, `absa-ac-dev`, `app-beta`. Infra beyond its
-runtime Secrets is rebuilt from git + Helm values.
+runtime Secrets is rebuilt from git + Helm values. No schedule covers `sso`
+(Pocket-ID pod is annotated, namespace not listed) or `open-webui`.
 
 ***REMOVED******REMOVED*** PV data path: Kopia file-system backup (opt-in)
 
@@ -23,12 +26,25 @@ capability and the VolumeSnapshot CRDs aren't installed. PVCs are instead copied
 at the file level by the `node-agent` DaemonSet (Kopia).
 
 FS backup is **opt-in** (`defaultVolumesToFsBackup: false`): only each app's
-small `config` PVC is backed up, selected by the `backup.velero.io/backup-volumes`
-annotation on each StatefulSet pod template. The large read-only NFS media
+small opt-in PVC is backed up, selected by the `backup.velero.io/backup-volumes`
+annotation on the pod template (StatefulSet or Deployment):
+
+| App | Volume → PVC | Content |
+|---|---|---|
+| audiobookshelf | `abs-config` | config + DB backups (`abs-metadata` = rebuildable library cache, excluded) |
+| qbittorrent, qui, bazarr, prowlarr, radarr, sonarr, seerr | `config` | config + *arr DB backups |
+| ntfy | `cache` | `user.db` (users/tokens), cache |
+| copyparty | `config` | config + histories |
+| wowmin | `data` | app data |
+| grafana | `storage` | `grafana.db` (sqlite), plugins |
+
+The large read-only NFS media
 mounts (movies, series, audiobooks, podcasts, ebooks, download dumps) are
 deliberately **not** backed up — including them ballooned the Kopia repos to
 multi-TB and filled `storage-s3`. Only `flaresolverr` and `unpackerr` have no
 opt-in volume (no config PVC), so they are backed up at the object level only.
+`observability` is listed for Grafana's DB only; its VictoriaMetrics/Logs
+objects ride along (operator CRs, no PV data).
 
 The target apps already write their own consistent on-disk backups (*arr
 scheduled DB backups, audiobookshelf DB backups); Kopia captures those folders
@@ -64,7 +80,7 @@ it. The `cloud-credentials` Secret must exist before the Velero pods will start.
 ***REMOVED******REMOVED*** Verify
 
 ```bash
-export KUBECONFIG=~/.kube/config-bifrost
+export KUBECONFIG=~/.kube/config
 kubectl -n velero get pods                      ***REMOVED*** velero + node-agent (3/3)
 kubectl -n velero get backupstoragelocation     ***REMOVED*** default = Available
 kubectl -n velero get schedules

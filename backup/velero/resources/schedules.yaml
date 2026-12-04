@@ -1,14 +1,16 @@
-***REMOVED*** Velero backup schedules.
+***REMOVED*** Velero backup schedules. Times are UTC (Velero evaluates cron in the server's
+***REMOVED*** timezone, and the server container runs UTC).
 ***REMOVED***
-***REMOVED*** App config (audiobookshelf, downloads, starrs) is backed up via Kopia FSB.
-***REMOVED*** Only each app's small `config` PVC is opted in (per-pod annotation
-***REMOVED*** backup.velero.io/backup-volumes); the large read-only NFS media mounts are
-***REMOVED*** NOT backed up. These apps also produce their own consistent on-disk backups
-***REMOVED*** (e.g. *arr scheduled DB backups, audiobookshelf DB backups); Kopia copies
-***REMOVED*** those backup folders alongside the live config, giving point-in-time
-***REMOVED*** consistent restores.
+***REMOVED*** App config/state is backed up via Kopia FSB. Only each app's small opt-in PVC
+***REMOVED*** is included (per-pod annotation backup.velero.io/backup-volumes); the large
+***REMOVED*** read-only NFS media mounts are NOT backed up. These apps also produce their
+***REMOVED*** own consistent on-disk backups (e.g. *arr scheduled DB backups, audiobookshelf
+***REMOVED*** DB backups); Kopia copies those backup folders alongside the live config,
+***REMOVED*** giving point-in-time consistent restores.
 ***REMOVED***
 ***REMOVED*** absa-ac, absa-ac-dev and app-beta are intentionally EXCLUDED.
+***REMOVED*** No schedule covers `sso` (Pocket-ID pod is annotated, namespace not listed)
+***REMOVED*** or `open-webui`.
 ***REMOVED***
 ***REMOVED*** Retention is implemented as grandfather-father-son across three schedules
 ***REMOVED*** (Velero has no native GFS): each Schedule's `ttl` prunes its own backups.
@@ -22,12 +24,16 @@ metadata:
   labels:
     app-group: backup
 spec:
-  schedule: "0 2 * * *" ***REMOVED*** daily 02:00
+  schedule: "0 2 * * *" ***REMOVED*** daily 02:00 UTC
   template:
     includedNamespaces:
       - audiobookshelf
       - downloads
       - starrs
+      - ntfy
+      - copyparty
+      - wowmin
+      - observability ***REMOVED*** grafana DB (PVC grafana); VM/VL objects ride along, no PV data
     storageLocation: default
     defaultVolumesToFsBackup: false
     ttl: 168h ***REMOVED*** keep 7 days
@@ -41,12 +47,16 @@ metadata:
   labels:
     app-group: backup
 spec:
-  schedule: "30 2 * * 0" ***REMOVED*** weekly, Sunday 02:30 (offset from daily)
+  schedule: "30 2 * * 0" ***REMOVED*** weekly, Sunday 02:30 UTC (offset from daily)
   template:
     includedNamespaces:
       - audiobookshelf
       - downloads
       - starrs
+      - ntfy
+      - copyparty
+      - wowmin
+      - observability ***REMOVED*** grafana DB (PVC grafana); VM/VL objects ride along, no PV data
     storageLocation: default
     defaultVolumesToFsBackup: false
     ttl: 672h ***REMOVED*** keep 4 weeks
@@ -60,15 +70,19 @@ metadata:
   labels:
     app-group: backup
 spec:
-  schedule: "0 3 1 * *" ***REMOVED*** monthly, 1st of month 03:00
+  schedule: "0 3 1 * *" ***REMOVED*** monthly, 1st of month 03:00 UTC
   template:
     includedNamespaces:
       - audiobookshelf
       - downloads
       - starrs
+      - ntfy
+      - copyparty
+      - wowmin
+      - observability ***REMOVED*** grafana DB (PVC grafana); VM/VL objects ride along, no PV data
     storageLocation: default
     defaultVolumesToFsBackup: false
-    ttl: 4320h ***REMOVED*** keep 6 months
+    ttl: 4320h ***REMOVED*** keep 180 days (not calendar months: an Aug-01 backup expires Jan-28)
 
 ---
 ***REMOVED*** Capture only runtime Secrets that are NOT in git (cloudflare token, letsencrypt
@@ -82,7 +96,7 @@ metadata:
   labels:
     app-group: backup
 spec:
-  schedule: "30 3 * * *" ***REMOVED*** daily 03:30 (after the app backups)
+  schedule: "30 3 * * *" ***REMOVED*** daily 03:30 UTC (after the app backups)
   template:
     includedNamespaces:
       - cert-manager

@@ -41,6 +41,10 @@ persistence:
   storageClassName: storage-fast
   size: 10Gi
 
+***REMOVED*** Velero FS-backup opt-in (backup/velero): chart volume `storage` = PVC grafana (grafana.db + plugins).
+podAnnotations:
+  backup.velero.io/backup-volumes: storage
+
 ***REMOVED*** RWO PVC + RollingUpdate = deadlock (new pod waits attach, old never
 ***REMOVED*** terminates) — must be Recreate.
 deploymentStrategy:
