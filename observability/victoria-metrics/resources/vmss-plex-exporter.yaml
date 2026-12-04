@@ -1,0 +1,27 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMStaticScrape
+metadata:
+  name: plex-exporter
+  namespace: observability
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  jobName: plex-exporter
+  ***REMOVED*** Plex Media Server host `oms-plex-ext` (VM 100 on storage-2, user plexmaster) runs
+  ***REMOVED*** cplieger/plex-exporter v5.1.1 as a rootless-podman container under the systemd
+  ***REMOVED*** USER unit ~/.config/systemd/user/plex-exporter.service (same pattern as the
+  ***REMOVED*** host's docs-mcp.service). It listens :9594 on every interface.
+  ***REMOVED***
+  ***REMOVED*** Target = jumbo-VLAN address 10.0.250.145: that is the path k8s pods have to
+  ***REMOVED*** this host (same precedent as storage's S3 on the jumbo VLAN). 10.0.4.145 is the
+  ***REMOVED*** user VLAN (default route) — not used for scraping. No host firewall (ufw inactive).
+  ***REMOVED***
+  ***REMOVED*** jobName MUST stay `plex-exporter`: upstream alerts/promql.yaml expects
+  ***REMOVED*** up{job="plex-exporter"} if a ruler (vmalert) is ever added.
+  ***REMOVED*** Feeds the `Plex` grafana folder (plex-dashboards CM in observability/grafana).
+  targetEndpoints:
+    - targets:
+        - 10.0.250.145:9594
+      labels:
+        node: oms-plex-ext
+        role: plex-media-server

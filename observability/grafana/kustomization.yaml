@@ -68,6 +68,16 @@ configMapGenerator:
       ***REMOVED*** storage self-health, host disks, restarts) — built 2026-11-26 after the
       ***REMOVED*** VMSingle disk-full incident. Query-only; job labels verified live.
       - dashboards/incidents/incidents.json
+  - name: plex-dashboards
+    files:
+      ***REMOVED*** cplieger/plex-exporter release v5.1.1 `grafana-dashboard.json`, verbatim and
+      ***REMOVED*** whole (a dashboard.grafana.app/v2 resource — Grafana >=13.2 file-provisions
+      ***REMOVED*** the FULL file; pasting only `spec` is rejected, grafana-community/helm-charts***REMOVED***643).
+      ***REMOVED*** Datasource variable is pluginId=prometheus -> resolves to the VictoriaMetrics
+      ***REMOVED*** datasource, no edit needed. Bump together with the exporter image on
+      ***REMOVED*** oms-plex-ext (systemd user unit plex-exporter, rootless podman) — Renovate
+      ***REMOVED*** tracks neither.
+      - dashboards/plex/plex-exporter.json
 
 ***REMOVED*** configMapGenerator can't set per-entry annotations, so patch the stable
 ***REMOVED*** (unhashed) ConfigMap names to drive the Grafana `grafana_folder` annotation.
@@ -122,3 +132,13 @@ patches:
         name: incident-dashboards
         annotations:
           grafana_folder: Incidents
+  - target:
+      kind: ConfigMap
+      name: plex-dashboards
+    patch: |-
+      apiVersion: v1
+      kind: ConfigMap
+      metadata:
+        name: plex-dashboards
+        annotations:
+          grafana_folder: Plex

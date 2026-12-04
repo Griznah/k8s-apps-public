@@ -21,6 +21,8 @@ resources:
   - resources/vmsm-etcd.yaml
   - resources/vmss-storage-2.yaml
   - resources/vmss-storage.yaml
+  - resources/vmss-plex-exporter.yaml
+  - resources/vmss-oms-plex-ext.yaml
   - resources/vmsm-kube-apiserver.yaml
   - resources/vmpodscrape-coredns.yaml
   - resources/vmui-gateway-route.yaml
