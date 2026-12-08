@@ -22,6 +22,30 @@ spec:
       memory: 256Mi
     limits:
       memory: 2Gi
-***REMOVED*** No Ingress/LoadBalancer: VictoriaLogs single-node has no auth, same policy
+  ***REMOVED*** UniFi remote syslog (RFC3164 over UDP; site-wide — UDR7 + APs + switches).
+  ***REMOVED*** Operator renders -syslog.listenAddr.udp, the container port and a port on the
+  ***REMOVED*** main ClusterIP Service. 9514 in-pod on purpose: operator drops ALL caps and
+  ***REMOVED*** runs as uid 65534, so binding <1024 would fail.
+  syslogSpec:
+    udpListeners:
+      - listenPort: 9514
+  ***REMOVED*** LAN-side LB for the UDR7: UDP 514 (UniFi default) -> pod 9514. IP pinned from
+  ***REMOVED*** bifrost-lb-pool (network/cilium-lb), same pattern as qbittorrent-tor.
+  ***REMOVED*** `ports:` REPLACES the HTTP port copied from the main Service — keep it, or
+  ***REMOVED*** the no-auth query API lands on a LAN IP.
+  serviceSpec:
+    metadata:
+      name: vlsingle-victoria-logs-syslog
+      annotations:
+        lbipam.cilium.io/ips: "10.0.50.208"
+    spec:
+      type: LoadBalancer
+      ports:
+        - name: syslog-udp
+          port: 514
+          protocol: UDP
+          targetPort: 9514
+***REMOVED*** No Ingress/LoadBalancer for HTTP: VictoriaLogs single-node has no auth, same policy
 ***REMOVED*** as VMSingle — ClusterIP-only (operator Service vlsingle-victoria-logs:9428).
+***REMOVED*** The only LB is the UDP syslog Service above (UDP 514 only, no HTTP port).
 ***REMOVED*** Query via Grafana (victorialogs-datasource plugin) or port-forward 8429:9428.
