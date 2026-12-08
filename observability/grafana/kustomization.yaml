@@ -62,6 +62,10 @@ configMapGenerator:
       - dashboards/local/storage-drive-stuff.json
       - dashboards/local/storage-io-statistics.json
       - dashboards/local/storage-2-hosts-metrics.json
+      ***REMOVED*** UniFi UDR7 (hostname Dream-Router-7) syslog events from VictoriaLogs. 15m / 1m
+      ***REMOVED*** refresh. The panel's `format ... as _msg` pipe works around VictoriaLogs***REMOVED***1362
+      ***REMOVED*** (CEF rows are ingested without _msg); `if (cef.name:*)` keeps plain RFC3164 lines intact.
+      - dashboards/local/dream-router-7-logs.json
   - name: incident-dashboards
     files:
       ***REMOVED*** Recurring-incident overview (etcd leader-loss bursts, apiserver stress,
