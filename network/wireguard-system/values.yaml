@@ -24,15 +24,12 @@ wireguard:
     - FriendlyName: bombom-tabs4
       PublicKey: qUUrOA8Du3pqftRV8BA5/cr6RLMzJzYEg6ppotLZKlM=
       AllowedIPs: 10.200.0.101/32
-    - FriendlyName: satole-E20001
-      PublicKey: V68zPGIZMDhlNxbvCDn3OICurqx/1G4TYPaaAbU311k=
-      AllowedIPs: 10.200.0.102/32
     - FriendlyName: bombom-s22
       PublicKey: 20XoYW2jUMbW5wY/bikvPABcEkPEdEPvjnp27xJA4Uc=
       AllowedIPs: 10.200.0.100/32
     - FriendlyName: avinor-macbook
       PublicKey: BOMcA4vs4t4VFhxatHYWkEgcZj1qPV4vk79UYk47J3Q=
-      AllowedIPs: 10.200.0.101/32
+      AllowedIPs: 10.200.0.103/32
 service:
   annotations:
     lbipam.cilium.io/ips: "10.0.50.200"
