@@ -73,7 +73,7 @@ sops -e -i "$ARCHIVE"
 ***REMOVED*** --- 2. wg-config.yaml peer block -----------------------------------------
 WG_FILE="resources/wg-config.yaml"
 WG_TMP=$(mktemp "${WG_FILE}.XXXXXX")
-trap 'rm -f "$WG_TMP" "${VALUES_TMP:-}"' EXIT
+trap 'rm -f "$WG_TMP"' EXIT
 
 OLD_COMMENT="    ***REMOVED*** friendly_name = $OLD" \
 NEW_NAME="$NAME" \
@@ -106,70 +106,20 @@ awk '
     printf "\n    [Peer]\n    ***REMOVED*** friendly_name = %s\n    PublicKey = %s\n    AllowedIPs = %s/32\n", new_name, new_pub, new_ip
   }
 ' "$WG_FILE" > "$WG_TMP"
+***REMOVED*** duplicate AllowedIPs silently strips the earlier peer and crashes the exporter
+if [ "$(grep -c "AllowedIPs = $IP/32" "$WG_TMP")" -gt 1 ]; then
+  echo "IP $IP already used by another peer in $WG_FILE" >&2
+  rm -f "$ARCHIVE"
+  exit 1
+fi
 mv "$WG_TMP" "$WG_FILE"
 
-***REMOVED*** --- 3. values.yaml clients list -------------------------------------------
-VALUES_FILE="values.yaml"
-grep -q '^      AllowedIPs' "$VALUES_FILE" || { echo "no AllowedIPs entries found in $VALUES_FILE" >&2; exit 1; }
-
-VALUES_TMP=$(mktemp "${VALUES_FILE}.XXXXXX")
-
-OLD_FRIENDLY="    - FriendlyName: $OLD" \
-NEW_NAME="$NAME" \
-NEW_PUB="$PUB" \
-NEW_IP="$IP" \
-REPLACE_MODE="$REPLACE_MODE" \
-awk '
-  BEGIN {
-    rm = (ENVIRON["REPLACE_MODE"] + 0)
-    old_friendly = ENVIRON["OLD_FRIENDLY"]
-    e1 = "    - FriendlyName: " ENVIRON["NEW_NAME"]
-    e2 = "      PublicKey: " ENVIRON["NEW_PUB"]
-    e3 = "      AllowedIPs: " ENVIRON["NEW_IP"] "/32"
-  }
-  { lines[NR] = $0 }
-  END {
-    if (rm == 1 && old_friendly != "    - FriendlyName: ") {
-      for (i = 1; i <= NR; i++) {
-        if (lines[i] == old_friendly) {
-          drop[i] = 1
-          if (i + 1 <= NR) drop[i + 1] = 1
-          if (i + 2 <= NR) drop[i + 2] = 1
-        }
-      }
-    }
-
-    last_allowed = 0
-    for (i = 1; i <= NR; i++) {
-      if (!drop[i] && lines[i] ~ /^      AllowedIPs/) {
-        last_allowed = i
-      }
-    }
-    if (last_allowed == 0) {
-      print "no AllowedIPs entries remaining in values.yaml" > "/dev/stderr"
-      exit 1
-    }
-
-    for (i = 1; i <= NR; i++) {
-      if (!drop[i]) {
-        print lines[i]
-        if (i == last_allowed) {
-          print e1
-          print e2
-          print e3
-        }
-      }
-    }
-  }
-' "$VALUES_FILE" > "$VALUES_TMP"
-mv "$VALUES_TMP" "$VALUES_FILE"
-
-***REMOVED*** --- 4. QR ------------------------------------------------------------------
+***REMOVED*** --- 3. QR ------------------------------------------------------------------
 TMP=$(mktemp /tmp/wg-client-XXXXXX.conf)
 chmod 600 "$TMP"
 printf '%s\n' "$CLIENT_CONF" > "$TMP"
 
-echo "== peer '$NAME' ($IP) written to $WG_FILE + $VALUES_FILE"
+echo "== peer '$NAME' ($IP) written to $WG_FILE"
 echo "== client config archived (SOPS): $ARCHIVE"
 echo "== plaintext copy (delete after import): $TMP"
 echo

@@ -35,11 +35,6 @@ stringData:
     AllowedIPs = 10.200.0.101/32
 
     [Peer]
-    ***REMOVED*** friendly_name = satole-E20001
-    PublicKey = V68zPGIZMDhlNxbvCDn3OICurqx/1G4TYPaaAbU311k=
-    AllowedIPs = 10.200.0.102/32
-
-    [Peer]
     ***REMOVED*** friendly_name = bombom-s22
     PublicKey = 20XoYW2jUMbW5wY/bikvPABcEkPEdEPvjnp27xJA4Uc=
     AllowedIPs = 10.200.0.100/32
@@ -47,4 +42,4 @@ stringData:
     [Peer]
     ***REMOVED*** friendly_name = avinor-macbook
     PublicKey = BOMcA4vs4t4VFhxatHYWkEgcZj1qPV4vk79UYk47J3Q=
-    AllowedIPs = 10.200.0.101/32
+    AllowedIPs = 10.200.0.103/32
