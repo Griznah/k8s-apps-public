@@ -56,8 +56,9 @@ spec:
         server: https://kubernetes.default.svc
         namespace: observability
       syncPolicy:
-        automated:
-          selfHeal: true
+        ***REMOVED*** disabled for PVC migration (re-enable after)
+***REMOVED***        automated:
+***REMOVED***          selfHeal: true
         syncOptions:
           - ServerSideApply=true
       revisionHistoryLimit: 5

@@ -54,7 +54,8 @@ spec:
         server: https://kubernetes.default.svc
       revisionHistoryLimit: 5
       syncPolicy:
-        automated:
-          selfHeal: true
+        ***REMOVED*** disabled for PVC migration (re-enable after)
+***REMOVED***        automated:
+***REMOVED***          selfHeal: true
         syncOptions:
           - CreateNamespace=true

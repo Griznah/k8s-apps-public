@@ -17,7 +17,7 @@ metadata:
   name: storage-fast
 parameters:
   csi.storage.k8s.io/fstype: xfs
-  storage: vmpool1
+  storage: nvme-mirror01
   cache: writethrough
   ssd: "true"
 allowVolumeExpansion: true
