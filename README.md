@@ -6,13 +6,14 @@ Repository for managing a home Kubernetes cluster using GitOps principles with A
 
 This repository contains Kubernetes manifests and Helm chart configurations for a personal/home cluster. The GitOps workflow is managed by Argo CD, which automatically syncs the cluster state with the definitions in this repository.
 
-Argo CD ApplicationSets scan the directory structure and deploy applications to the cluster. Changes are deployed manually through Argo CD (no auto-sync) for safer control.
+Argo CD ApplicationSets scan the directory structure and deploy applications to the cluster. Apps auto-sync with `selfHeal` (no auto-prune). The exception is `cilium-cni`, which is synced manually so CNI changes are reviewed first. The ApplicationSets themselves are managed by the `appsets` Application (see Bootstrap).
 
 ***REMOVED******REMOVED*** Directory Structure
 
 | Directory | Description |
 |-----------|-------------|
 | `argo/` | Argo CD GitOps controller |
+| `bootstrap/` | The `appsets` Application that syncs every `*/applicationset.yaml` (applied by hand once) |
 | `base/` | Base cluster infrastructure (currently empty — no live apps) |
 | `observability/` | Monitoring (VictoriaMetrics, Grafana, node-exporter, kube-state-metrics) |
 | `starrs/` | Media management suite (Sonarr, Radarr, Prowlarr, etc.) |
@@ -50,12 +51,23 @@ kubectl -n argo-system create secret generic sops-age-key --from-file=keys.txt=$
 > `repoServer.extraEnv[].SOPS_AGE_KEY_FILE`). Only run this once; re-run if you rotate
 > the age key.
 
+***REMOVED******REMOVED*** Bootstrap: ApplicationSets
+
+The `appsets` Application (`bootstrap/appsets.yaml`) syncs every `*/applicationset.yaml`
+(one directory level only) into `argo-system`, so merging a change to an ApplicationSet or
+AppProject deploys it. It runs in the `default` project, with `selfHeal` and `prune: false`
+(pruning a removed file would delete all of that set's Apps). Apply it by hand once:
+
+```bash
+kubectl apply -f bootstrap/appsets.yaml
+```
+
 ***REMOVED******REMOVED*** Quick Start
 
 1. Install Argo CD on your cluster: [Argo CD Documentation](https://argo-cd.readthedocs.io/en/stable/getting_started/)
 2. Configure Argo CD to point to this repository
 3. Create ApplicationSets or let the Git directory generator scan for applications
-4. Sync applications manually through the Argo CD UI or CLI
+4. Apps sync automatically; `cilium-cni` is synced through the Argo CD UI or CLI
 
 ***REMOVED******REMOVED*** Maintenance
 
@@ -75,4 +87,5 @@ Dependency updates are automated by [Renovate Bot](https://github.com/renovatebo
 - Directories ending in `.disabled` are excluded from deployment
 - Server-side apply is enabled for all applications (handles large CRDs)
 - Applications retain 5 revisions for rollback capability
-- Sync is manual by design (auto-sync disabled) for some repos — changes are reviewed then synced
+- Auto-sync is toggleable per App from the UI or CLI: the ApplicationSets ignore `.spec.syncPolicy.automated` on live Apps
+- `cilium-cni` is manual-sync by design (changes are reviewed, then synced)
