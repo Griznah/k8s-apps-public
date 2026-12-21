@@ -27,7 +27,7 @@ spec:
           image: radarr-image ***REMOVED*** lscr.io/linuxserver/radarr - controlled by Kustomize
           resources:
             limits:
-              memory: 1Gi
+              memory: 4Gi
             requests:
               cpu: 100m
               memory: 768Mi
