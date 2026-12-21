@@ -1,0 +1,26 @@
+***REMOVED*** Bootstrap: apply by hand once (kubectl apply -f bootstrap/appsets.yaml).
+***REMOVED*** Keeps this file outside every */ generator path so no ApplicationSet picks it up.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: appsets
+  namespace: argo-system
+spec:
+  project: default ***REMOVED*** not argo: this App syncs the argo AppProject, so a bad edit there must not lock it out
+  source:
+    repoURL: git@github.com:Griznah/k8s-apps.git
+    targetRevision: main
+    path: .
+    directory:
+      recurse: true
+      ***REMOVED*** one directory level only: nested or differently named files (e.g. storage/nope_applicationset.yaml) are ignored
+      include: '*/applicationset.yaml'
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argo-system
+  syncPolicy:
+    automated:
+      selfHeal: true
+      prune: false ***REMOVED*** keep false: pruning a removed applicationset.yaml cascades to all its Apps (preserveResourcesOnDeletion: false)
+    syncOptions:
+      - ServerSideApply=true
