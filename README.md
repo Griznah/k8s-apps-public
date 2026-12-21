@@ -6,7 +6,7 @@ Repository for managing a home Kubernetes cluster using GitOps principles with A
 
 This repository contains Kubernetes manifests and Helm chart configurations for a personal/home cluster. The GitOps workflow is managed by Argo CD, which automatically syncs the cluster state with the definitions in this repository.
 
-Argo CD ApplicationSets scan the directory structure and deploy applications to the cluster. Apps auto-sync with `selfHeal` (no auto-prune). The exception is `cilium-cni`, which is synced manually so CNI changes are reviewed first. The ApplicationSets themselves are managed by the `appsets` Application (see Bootstrap).
+Argo CD ApplicationSets scan the directory structure and deploy applications to the cluster. Apps auto-sync with `selfHeal` (no auto-prune). The exceptions are `cilium-cni` and `proxmox-csi-plugin`, which are synced manually so CNI and storage changes are reviewed first. The ApplicationSets themselves are managed by the `appsets` Application (see Bootstrap); `storage/application_proxmox-csi-plugin.yaml` is not, and is applied by hand.
 
 ***REMOVED******REMOVED*** Directory Structure
 
@@ -67,7 +67,7 @@ kubectl apply -f bootstrap/appsets.yaml
 1. Install Argo CD on your cluster: [Argo CD Documentation](https://argo-cd.readthedocs.io/en/stable/getting_started/)
 2. Configure Argo CD to point to this repository
 3. Create ApplicationSets or let the Git directory generator scan for applications
-4. Apps sync automatically; `cilium-cni` is synced through the Argo CD UI or CLI
+4. Apps sync automatically; `cilium-cni` and `proxmox-csi-plugin` are synced through the Argo CD UI or CLI
 
 ***REMOVED******REMOVED*** Maintenance
 
@@ -88,4 +88,4 @@ Dependency updates are automated by [Renovate Bot](https://github.com/renovatebo
 - Server-side apply is enabled for all applications (handles large CRDs)
 - Applications retain 5 revisions for rollback capability
 - Auto-sync is toggleable per App from the UI or CLI: the ApplicationSets ignore `.spec.syncPolicy.automated` on live Apps
-- `cilium-cni` is manual-sync by design (changes are reviewed, then synced)
+- `cilium-cni` and `proxmox-csi-plugin` are manual-sync by design (changes are reviewed, then synced)

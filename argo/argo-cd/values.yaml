@@ -70,6 +70,14 @@ crds:
 global:
   revisionHistoryLimit: 5
   addPrometheusAnnotations: true
+  ***REMOVED*** spread the single-replica components over the nodes (counts all argocd pods, not per component)
+  topologySpreadConstraints:
+    - maxSkew: 1
+      topologyKey: kubernetes.io/hostname
+      whenUnsatisfiable: ScheduleAnyway
+      labelSelector:
+        matchLabels:
+          app.kubernetes.io/part-of: argocd
 
 applicationSet:
   metrics:
@@ -93,29 +101,15 @@ controller:
       cpu: 200m
       memory: 256Mi
 
+***REMOVED*** unused — login goes straight to Pocket-ID via configs.cm.oidc.config
 dex:
-  metrics:
-    enabled: true
-  resources:
-    limits:
-      memory: 512Mi
-    requests:
-      cpu: 10m
-      memory: 128Mi
+  enabled: false
 
 ***REMOVED*** unused — controller spammed 13.5k "trigger not configured" errors/h
 ***REMOVED*** (stale gmail subscriptions removed from argo/applicationset.yaml 2026-11-22)
 notifications:
   enabled: false
 
-redis-ha:
-  enabled: true
-  replicas: 3
-  ***REMOVED*** https://github.com/argoproj/argo-cd/issues/11388
-  haproxy:
-    replicas: 2
-    IPv6:
-      enabled: false
 redis:
   resources:
     requests:
@@ -172,7 +166,7 @@ repoServer:
       value: /.config/sops/age/keys.txt
 
 server:
-  replicas: 2
+  replicas: 1
   autoscaling:
     enabled: false
     minReplicas: 2
@@ -186,7 +180,7 @@ server:
     enabled: true
   resources:
     limits:
-      memory: 128Mi
+      memory: 192Mi
     requests:
       cpu: 50m
       memory: 64Mi
