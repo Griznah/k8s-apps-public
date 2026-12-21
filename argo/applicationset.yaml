@@ -23,6 +23,9 @@ metadata:
   name: argo
   namespace: argo-system
 spec:
+  ignoreApplicationDifferences:
+  - jqPathExpressions:
+    - .spec.syncPolicy.automated
   generators:
   - git:
       repoURL: git@github.com:Griznah/k8s-apps.git

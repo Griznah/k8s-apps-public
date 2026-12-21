@@ -28,6 +28,9 @@ metadata:
   name: starrs
   namespace: argo-system
 spec:
+  ignoreApplicationDifferences:
+  - jqPathExpressions:
+    - .spec.syncPolicy.automated
   generators:
   - git:
       repoURL: git@github.com:Griznah/k8s-apps.git
@@ -61,8 +64,8 @@ spec:
             pod-security.kubernetes.io/warn: privileged
           annotations:
             argocd.argoproj.io/sync-wave: "-10"
-***REMOVED***        automated:
-***REMOVED***          selfHeal: true
+        automated:
+          selfHeal: true
         syncOptions:
           - CreateNamespace=true
         

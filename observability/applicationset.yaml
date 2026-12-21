@@ -28,6 +28,9 @@ metadata:
   name: observability
   namespace: argo-system
 spec:
+  ignoreApplicationDifferences:
+  - jqPathExpressions:
+    - .spec.syncPolicy.automated
   generators:
   - git:
       repoURL: git@github.com:Griznah/k8s-apps.git
@@ -56,9 +59,8 @@ spec:
         server: https://kubernetes.default.svc
         namespace: observability
       syncPolicy:
-        ***REMOVED*** disabled for PVC migration (re-enable after)
-***REMOVED***        automated:
-***REMOVED***          selfHeal: true
+        automated:
+          selfHeal: true
         syncOptions:
           - ServerSideApply=true
       revisionHistoryLimit: 5

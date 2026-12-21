@@ -29,6 +29,9 @@ metadata:
   namespace: argo-system
 spec:
   goTemplate: true
+  ignoreApplicationDifferences:
+  - jqPathExpressions:
+    - .spec.syncPolicy.automated
   generators:
     - git:
         repoURL: git@github.com:Griznah/k8s-apps.git
@@ -56,8 +59,7 @@ spec:
         namespace: "{{ index .path.segments 1 }}"
       revisionHistoryLimit: 5
       syncPolicy:
-        ***REMOVED*** disabled for PVC migration (re-enable after)
-***REMOVED***        automated:
-***REMOVED***          selfHeal: true
+        automated:
+          selfHeal: true
         syncOptions:
           - CreateNamespace=true
