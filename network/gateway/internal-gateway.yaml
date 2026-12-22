@@ -1,5 +1,4 @@
-***REMOVED*** LAN-only gateway for *.k8s.example.com. The router must never forward to .203:
-***REMOVED*** several of these hosts (hubble, vmui, vmlogs, flaresolverr) have no login.
+***REMOVED*** LAN-only gateway for *.k8s.example.com. The router must never forward to .203.
 apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
 metadata:
