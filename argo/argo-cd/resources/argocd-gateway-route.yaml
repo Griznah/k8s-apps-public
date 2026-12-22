@@ -11,9 +11,7 @@ spec:
       kind: Gateway
     ***REMOVED*** Cross-namespace attach to the consolidated Gateway in namespace `gateway`.
     ***REMOVED*** The Gateway allows routes from all namespaces (allowedRoutes.namespaces.from: All).
-      name: consolidated-gateway
-      namespace: gateway
-    - name: internal-gateway
+      name: internal-gateway
       namespace: gateway
   hostnames:
     - argocd.k8s.example.com
