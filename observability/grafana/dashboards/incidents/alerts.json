@@ -1,0 +1,373 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": true,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "id": 1,
+      "type": "alertlist",
+      "title": "Firing now",
+      "description": "Live state from Grafana, for every alert rule. Pending = the problem is there, but not for long enough to alert yet.",
+      "gridPos": {
+        "h": 6,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "options": {
+        "viewMode": "list",
+        "groupMode": "default",
+        "groupBy": [],
+        "maxItems": 20,
+        "sortOrder": 1,
+        "dashboardAlerts": false,
+        "alertName": "",
+        "alertInstanceLabelFilter": "",
+        "showInactiveAlerts": false,
+        "stateFilter": {
+          "firing": true,
+          "pending": true,
+          "recovering": true,
+          "noData": true,
+          "normal": false,
+          "error": true
+        }
+      }
+    },
+    {
+      "id": 2,
+      "type": "table",
+      "title": "Argo CD apps with a problem now",
+      "description": "Alerts after 15 minutes. Empty when every app is Synced and Healthy.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max by(name,sync_status,health_status)(argocd_app_info{sync_status!=\"Synced\"} or argocd_app_info{health_status!~\"Healthy|Suspended\"})",
+          "format": "table",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "Value": true
+            },
+            "indexByName": {
+              "name": 0,
+              "sync_status": 1,
+              "health_status": 2
+            },
+            "renameByName": {
+              "name": "App",
+              "sync_status": "Sync",
+              "health_status": "Health"
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "All apps are Synced and Healthy",
+          "custom": {
+            "cellOptions": {
+              "type": "color-text"
+            }
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Synced": {
+                  "color": "green",
+                  "index": 0
+                },
+                "Healthy": {
+                  "color": "green",
+                  "index": 1
+                },
+                "OutOfSync": {
+                  "color": "orange",
+                  "index": 2
+                },
+                "Progressing": {
+                  "color": "blue",
+                  "index": 3
+                },
+                "Unknown": {
+                  "color": "red",
+                  "index": 4
+                },
+                "Degraded": {
+                  "color": "red",
+                  "index": 5
+                },
+                "Missing": {
+                  "color": "red",
+                  "index": 6
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true
+      }
+    },
+    {
+      "id": 3,
+      "type": "state-timeline",
+      "title": "Alert history",
+      "description": "The conditions of the three rules in observability/grafana/values.yaml, recalculated from metrics (Unhealthy includes out of sync), so it also covers the time before the rules existed. Update these queries when the rules change. OOM kills and failed syncs stay red for up to 10 minutes.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 12,
+        "w": 24,
+        "x": 0,
+        "y": 6
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max_over_time((\n  max by(namespace,pod,container)(kube_pod_container_status_last_terminated_timestamp) > time() - 600\n  and on(namespace,pod,container)\n  max by(namespace,pod,container)(kube_pod_container_status_last_terminated_reason{reason=\"OOMKilled\"}) == 1\n)[$__interval:1m]) > bool 0",
+          "legendFormat": "OOM: {{pod}}",
+          "interval": "1m"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max_over_time((\n  count_over_time((\n    max by(name)(argocd_app_info{sync_status!=\"Synced\"} or argocd_app_info{health_status!~\"Healthy|Suspended\"})\n  )[15m:1m]) >= 15\n)[$__interval:1m]) > bool 0",
+          "legendFormat": "Unhealthy: {{name}}",
+          "interval": "1m"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max_over_time((\n  sum by(name)(increase(argocd_app_sync_total{phase=~\"Failed|Error\"}[10m])) > 0\n)[$__interval:1m]) > bool 0",
+          "legendFormat": "Sync failed: {{name}}",
+          "interval": "1m"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "No alerts in this time range",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "1": {
+                  "text": "Alerting",
+                  "color": "red",
+                  "index": 0
+                }
+              }
+            }
+          ],
+          "custom": {
+            "fillOpacity": 80,
+            "lineWidth": 2,
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "mergeValues": true,
+        "showValue": "never",
+        "rowHeight": 0.8,
+        "alignValue": "left",
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 4,
+      "type": "table",
+      "title": "OOM kills",
+      "description": "Containers killed for reaching their memory limit in the selected time range.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 18
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max_over_time((\nmax by(namespace,pod,container)(kube_pod_container_status_last_terminated_timestamp) > $__from / 1000\nand on(namespace,pod,container)\nmax by(namespace,pod,container)(kube_pod_container_status_last_terminated_reason{reason=\"OOMKilled\"}) == 1\n)[$__range:1m]) * 1000",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "distinct_over_time((\nmax by(namespace,pod,container)(kube_pod_container_status_last_terminated_timestamp) > $__from / 1000\nand on(namespace,pod,container)\nmax by(namespace,pod,container)(kube_pod_container_status_last_terminated_reason{reason=\"OOMKilled\"}) == 1\n)[$__range:1m])",
+          "format": "table",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "indexByName": {
+              "namespace": 0,
+              "pod": 1,
+              "container": 2,
+              "Value ***REMOVED***B": 3,
+              "Value ***REMOVED***A": 4
+            },
+            "renameByName": {
+              "namespace": "Namespace",
+              "pod": "Pod",
+              "container": "Container",
+              "Value ***REMOVED***A": "Last kill",
+              "Value ***REMOVED***B": "Kills"
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "No OOM kills in this time range"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Last kill"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dateTimeAsIso"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "Last kill",
+            "desc": true
+          }
+        ]
+      }
+    }
+  ],
+  "refresh": "1m",
+  "schemaVersion": 39,
+  "tags": [
+    "alerts"
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "datasource",
+        "label": "Datasource",
+        "type": "datasource",
+        "query": "prometheus",
+        "current": {},
+        "hide": 0,
+        "includeAll": false
+      }
+    ]
+  },
+  "time": {
+    "from": "now-7d",
+    "to": "now"
+  },
+  "timezone": "browser",
+  "title": "Alerts",
+  "uid": "alerts",
+  "version": 1
+}

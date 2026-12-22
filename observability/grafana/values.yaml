@@ -124,7 +124,7 @@ alerting:
                 refId: A
                 instant: true
                 expr: |
-                  sum by(namespace,pod,container)(increase(kube_pod_container_status_restarts_total[10m])) > 0
+                  max by(namespace,pod,container)(kube_pod_container_status_last_terminated_timestamp) > time() - 600
                   and on(namespace,pod,container)
                   max by(namespace,pod,container)(kube_pod_container_status_last_terminated_reason{reason="OOMKilled"}) == 1
             - refId: C

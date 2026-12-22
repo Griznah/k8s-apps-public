@@ -72,6 +72,9 @@ configMapGenerator:
       ***REMOVED*** storage self-health, host disks, restarts) — built 2026-11-26 after the
       ***REMOVED*** VMSingle disk-full incident. Query-only; job labels verified live.
       - dashboards/incidents/incidents.json
+      ***REMOVED*** Firing now + history of the rules under `alerting:` in values.yaml; its history
+      ***REMOVED*** panel repeats their conditions, so change both together.
+      - dashboards/incidents/alerts.json
   - name: plex-dashboards
     files:
       ***REMOVED*** cplieger/plex-exporter release v5.1.1 `grafana-dashboard.json`, verbatim and
