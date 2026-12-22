@@ -13,7 +13,6 @@ spec:
       namespace: gateway
   hostnames:
     - hubble.k8s.example.com
-    - hubble.example.com
   rules:
     - matches:
         - path:
