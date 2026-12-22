@@ -91,6 +91,18 @@ kubectl -n ntfy exec deploy/ntfy -- ntfy access grizclaw reset           ***REMO
 kubectl -n ntfy exec deploy/ntfy -- ntfy user del grizclaw               ***REMOVED*** remove the user
 ```
 
+***REMOVED******REMOVED******REMOVED*** Grafana (cluster alerts)
+
+Grafana sends its alerts (`alerting` in `observability/grafana/values.yaml`) to topic
+`cluster-alerts` as user `grafana`: role `user`, write-only on that topic. The token
+lives in the SOPS secret `observability/grafana/secrets/grafana-ntfy.yaml`.
+
+```bash
+kubectl -n ntfy exec -it deploy/ntfy -- ntfy user add --role=user grafana
+kubectl -n ntfy exec deploy/ntfy -- ntfy access grafana cluster-alerts wo
+kubectl -n ntfy exec deploy/ntfy -- ntfy token add grafana   ***REMOVED*** prints token once
+```
+
 ***REMOVED******REMOVED*** Config changes
 
 `server.yml` is mounted subPath from the SOPS secret — **no hot reload**:

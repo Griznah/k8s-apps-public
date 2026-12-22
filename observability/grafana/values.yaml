@@ -20,6 +20,11 @@ grafana.ini:
     allow_sign_up: true
 
 envValueFrom:
+  ***REMOVED*** ntfy token for the alert contact point below; ntfy user `grafana` is write-only on that topic
+  NTFY_TOKEN:
+    secretKeyRef:
+      name: grafana-ntfy
+      key: token
   GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET:
     secretKeyRef:
       name: grafana-oidc
@@ -67,6 +72,119 @@ datasources:
         type: victoriametrics-logs-datasource
         url: http://vlsingle-victoria-logs.observability.svc:9428
         access: proxy
+
+***REMOVED*** Alerts -> ntfy topic `cluster-alerts`. File-provisioned: read-only in the UI, and
+***REMOVED*** `policies` replaces the whole notification policy tree.
+***REMOVED*** The chart runs this through helm `tpl`, hence the {{ `...` }} around the summaries.
+alerting:
+  contactpoints.yaml:
+    apiVersion: 1
+    contactPoints:
+      - orgId: 1
+        name: ntfy
+        receivers:
+          - uid: ntfy
+            type: webhook
+            disableResolveMessage: true ***REMOVED*** OOM alerts "resolve" by themselves after 10m
+            settings:
+              url: http://ntfy.ntfy.svc/cluster-alerts?template=grafana
+              httpMethod: POST
+              authorization_scheme: Bearer
+              authorization_credentials: $NTFY_TOKEN
+  policies.yaml:
+    apiVersion: 1
+    policies:
+      - orgId: 1
+        receiver: ntfy
+        group_by: [alertname]
+        group_wait: 30s
+        group_interval: 5m
+        repeat_interval: 24h
+  rules.yaml:
+    apiVersion: 1
+    groups:
+      - orgId: 1
+        name: cluster
+        folder: Alerts
+        interval: 1m
+        rules:
+        - uid: oom-killed
+          title: Container OOMKilled
+          condition: C
+          for: 0s
+          noDataState: OK
+          execErrState: Error
+          annotations:
+            summary: '{{ `{{ .Labels.namespace }}/{{ .Labels.pod }} ({{ .Labels.container }}) hit its memory limit and was restarted` }}'
+          data:
+            - refId: A
+              relativeTimeRange: { from: 600, to: 0 }
+              datasourceUid: P4169E866C3094E38 ***REMOVED*** VictoriaMetrics
+              model:
+                refId: A
+                instant: true
+                expr: |
+                  sum by(namespace,pod,container)(increase(kube_pod_container_status_restarts_total[10m])) > 0
+                  and on(namespace,pod,container)
+                  max by(namespace,pod,container)(kube_pod_container_status_last_terminated_reason{reason="OOMKilled"}) == 1
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                refId: C
+                type: threshold
+                expression: A
+                conditions:
+                  - evaluator: { type: gt, params: [0] }
+        - uid: argocd-unhealthy
+          title: Argo CD app unhealthy or out of sync
+          condition: C
+          for: 15m
+          noDataState: OK
+          execErrState: Error
+          annotations:
+            summary: '{{ `{{ .Labels.name }} has been out of sync or unhealthy for 15 minutes` }}'
+          data:
+            - refId: A
+              relativeTimeRange: { from: 600, to: 0 }
+              datasourceUid: P4169E866C3094E38 ***REMOVED*** VictoriaMetrics
+              model:
+                refId: A
+                instant: true
+                expr: |
+                  max by(name)(argocd_app_info{sync_status!="Synced"} or argocd_app_info{health_status!~"Healthy|Suspended"})
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                refId: C
+                type: threshold
+                expression: A
+                conditions:
+                  - evaluator: { type: gt, params: [0] }
+        - uid: argocd-sync-failed
+          title: Argo CD sync failed
+          condition: C
+          for: 0s
+          noDataState: OK
+          execErrState: Error
+          annotations:
+            summary: '{{ `Sync of {{ .Labels.name }} failed` }}'
+          data:
+            - refId: A
+              relativeTimeRange: { from: 600, to: 0 }
+              datasourceUid: P4169E866C3094E38 ***REMOVED*** VictoriaMetrics
+              model:
+                refId: A
+                instant: true
+                expr: |
+                  sum by(name)(increase(argocd_app_sync_total{phase=~"Failed|Error"}[10m]))
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                refId: C
+                type: threshold
+                expression: A
+                conditions:
+                  - evaluator: { type: gt, params: [0] }
 
 sidecar:
   dashboards:

@@ -5,3 +5,4 @@ metadata:
 files:
   - secrets/grafana-admin.yaml
   - secrets/grafana-oidc.yaml
+  - secrets/grafana-ntfy.yaml
