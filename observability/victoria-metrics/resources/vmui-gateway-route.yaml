@@ -11,6 +11,8 @@ spec:
   parentRefs:
     - name: consolidated-gateway
       namespace: gateway
+    - name: internal-gateway
+      namespace: gateway
   hostnames:
     - vmui.k8s.example.com
   rules:

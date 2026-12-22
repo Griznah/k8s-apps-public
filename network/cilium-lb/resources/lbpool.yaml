@@ -57,3 +57,5 @@ spec:
     ***REMOVED*** lbipam.cilium.io/ips request on the auto-created Service.
     - cidr: 10.0.50.211/32
     - cidr: 10.0.50.201/32
+    ***REMOVED*** internal-gateway (LAN only, never port-forward it on the router).
+    - cidr: 10.0.50.203/32

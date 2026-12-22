@@ -13,6 +13,8 @@ spec:
     ***REMOVED*** The Gateway allows routes from all namespaces (allowedRoutes.namespaces.from: All).
       name: consolidated-gateway
       namespace: gateway
+    - name: internal-gateway
+      namespace: gateway
   hostnames:
     - argocd.k8s.example.com
   rules:

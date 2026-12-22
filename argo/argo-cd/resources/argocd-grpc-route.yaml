@@ -18,6 +18,8 @@ spec:
       kind: Gateway
       name: consolidated-gateway
       namespace: gateway
+    - name: internal-gateway
+      namespace: gateway
   hostnames:
     ***REMOVED*** Dedicated host: *.k8s.example.com wildcard DNS already resolves this to
     ***REMOVED*** the gateway VIP (.201) — no DNS change. Host-level split avoids the

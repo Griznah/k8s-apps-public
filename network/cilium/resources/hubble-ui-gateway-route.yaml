@@ -11,6 +11,8 @@ spec:
       kind: Gateway
       name: consolidated-gateway
       namespace: gateway
+    - name: internal-gateway
+      namespace: gateway
   hostnames:
     - hubble.k8s.example.com
   rules:

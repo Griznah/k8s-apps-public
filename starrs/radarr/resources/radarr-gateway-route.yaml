@@ -9,6 +9,8 @@ spec:
   parentRefs:
     - name: consolidated-gateway
       namespace: gateway
+    - name: internal-gateway
+      namespace: gateway
   hostnames:
     - radarr.k8s.example.com
     - radarr.example.com

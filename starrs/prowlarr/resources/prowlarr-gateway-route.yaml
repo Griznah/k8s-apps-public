@@ -9,6 +9,8 @@ spec:
   parentRefs:
     - name: consolidated-gateway
       namespace: gateway
+    - name: internal-gateway
+      namespace: gateway
   hostnames:
     - prowlarr.k8s.example.com
     - prowlarr.example.com

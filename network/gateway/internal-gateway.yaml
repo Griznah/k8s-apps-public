@@ -1,0 +1,28 @@
+***REMOVED*** LAN-only gateway for *.k8s.example.com. The router must never forward to .203:
+***REMOVED*** several of these hosts (hubble, vmui, vmlogs, flaresolverr) have no login.
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: internal-gateway
+  namespace: gateway
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+spec:
+  gatewayClassName: cilium
+  ***REMOVED*** Must be in `bifrost-gateway-lb-pool` (network/cilium-lb/resources/lbpool.yaml).
+  addresses:
+    - type: IPAddress
+      value: 10.0.50.203
+  listeners:
+    - name: https
+      protocol: HTTPS
+      port: 443
+      hostname: "*.k8s.example.com"
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - kind: Secret
+            name: example-net-tls
