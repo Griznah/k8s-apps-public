@@ -6,4 +6,5 @@ kind: Kustomization
 namespace: gateway
 resources:
   - gateway.yaml
+  - internal-gateway.yaml
   - certificate.yaml

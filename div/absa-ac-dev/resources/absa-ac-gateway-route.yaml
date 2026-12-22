@@ -9,6 +9,8 @@ spec:
   parentRefs:
     - name: consolidated-gateway
       namespace: gateway
+    - name: internal-gateway
+      namespace: gateway
   hostnames:
     - absa-ac-dev.k8s.example.com
     - absa-ac-dev.example.com
