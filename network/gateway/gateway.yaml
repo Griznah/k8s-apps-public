@@ -39,3 +39,18 @@ spec:
         certificateRefs:
           - kind: Secret
             name: example-net-tls
+    ***REMOVED*** Sink: this gateway is public, *.k8s.example.com is LAN-only (internal-gateway).
+    ***REMOVED*** The more specific hostname takes those names from the `https` listener, and
+    ***REMOVED*** no route can attach here (`Same` = ns gateway, which must hold no routes).
+    - name: k8s-blocked
+      protocol: HTTPS
+      port: 443
+      hostname: "*.k8s.example.com"
+      allowedRoutes:
+        namespaces:
+          from: Same
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - kind: Secret
+            name: example-net-tls

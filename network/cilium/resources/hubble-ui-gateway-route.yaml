@@ -9,9 +9,7 @@ spec:
   parentRefs:
     - group: gateway.networking.k8s.io
       kind: Gateway
-      name: consolidated-gateway
-      namespace: gateway
-    - name: internal-gateway
+      name: internal-gateway
       namespace: gateway
   hostnames:
     - hubble.k8s.example.com
