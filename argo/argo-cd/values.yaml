@@ -96,7 +96,7 @@ controller:
   replicas: 1
   resources:
     limits:
-      memory: 1024Mi
+      memory: 2Gi ***REMOVED*** peaks near 1Gi when one commit syncs ~20 apps at once
     requests:
       cpu: 200m
       memory: 256Mi
