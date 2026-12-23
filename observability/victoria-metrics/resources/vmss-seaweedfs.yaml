@@ -1,0 +1,17 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMStaticScrape
+metadata:
+  name: seaweedfs
+  namespace: observability
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  ***REMOVED*** Alert rule `seaweedfs-down` (observability/grafana/values.yaml) matches this job name.
+  jobName: seaweedfs
+  ***REMOVED*** `weed server` on storage (-metricsPort=9327). Jumbo-VLAN IP on purpose: S3 clients
+  ***REMOVED*** use that path, so `up` also drops when the VLAN is broken.
+  targetEndpoints:
+    - targets:
+        - 10.0.250.200:9327
+      labels:
+        node: storage

@@ -185,6 +185,56 @@ alerting:
                 expression: A
                 conditions:
                   - evaluator: { type: gt, params: [0] }
+        - uid: seaweedfs-down
+          title: SeaweedFS down
+          condition: C
+          for: 5m
+          noDataState: OK
+          execErrState: Error
+          annotations:
+            summary: 'SeaweedFS (S3) on storage has been unreachable for 5 minutes. Velero backups and ntfy attachments need it.'
+          data:
+            - refId: A
+              relativeTimeRange: { from: 600, to: 0 }
+              datasourceUid: P4169E866C3094E38 ***REMOVED*** VictoriaMetrics
+              model:
+                refId: A
+                instant: true
+                expr: |
+                  up{job="seaweedfs"} == bool 0
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                refId: C
+                type: threshold
+                expression: A
+                conditions:
+                  - evaluator: { type: gt, params: [0] }
+        - uid: seaweedfs-no-writable-volumes
+          title: SeaweedFS out of writable volumes
+          condition: C
+          for: 5m
+          noDataState: OK
+          execErrState: Error
+          annotations:
+            summary: '{{ `SeaweedFS bucket "{{ .Labels.collection }}" has had no writable volume for 5 minutes, uploads to it fail` }}'
+          data:
+            - refId: A
+              relativeTimeRange: { from: 600, to: 0 }
+              datasourceUid: P4169E866C3094E38 ***REMOVED*** VictoriaMetrics
+              model:
+                refId: A
+                instant: true
+                expr: |
+                  sum by(collection)(SeaweedFS_master_volume_layout_writable) == bool 0
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                refId: C
+                type: threshold
+                expression: A
+                conditions:
+                  - evaluator: { type: gt, params: [0] }
 
 sidecar:
   dashboards:

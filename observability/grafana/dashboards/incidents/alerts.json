@@ -153,7 +153,7 @@
       "id": 3,
       "type": "state-timeline",
       "title": "Alert history",
-      "description": "The conditions of the three rules in observability/grafana/values.yaml, recalculated from metrics (Unhealthy includes out of sync), so it also covers the time before the rules existed. Update these queries when the rules change. OOM kills and failed syncs stay red for up to 10 minutes.",
+      "description": "The conditions of the five rules in observability/grafana/values.yaml, recalculated from metrics (Unhealthy includes out of sync), so it also covers the time before the rules existed. Update these queries when the rules change. OOM kills and failed syncs stay red for up to 10 minutes.",
       "datasource": {
         "type": "prometheus",
         "uid": "${datasource}"
@@ -193,6 +193,26 @@
           },
           "expr": "max_over_time((\n  sum by(name)(increase(argocd_app_sync_total{phase=~\"Failed|Error\"}[10m])) > 0\n)[$__interval:1m]) > bool 0",
           "legendFormat": "Sync failed: {{name}}",
+          "interval": "1m"
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max_over_time((\n  count_over_time((\n    up{job=\"seaweedfs\"} == 0\n  )[5m:1m]) >= 5\n)[$__interval:1m]) > bool 0",
+          "legendFormat": "SeaweedFS down",
+          "interval": "1m"
+        },
+        {
+          "refId": "E",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max_over_time((\n  count_over_time((\n    sum by(collection)(SeaweedFS_master_volume_layout_writable) == 0\n  )[5m:1m]) >= 5\n)[$__interval:1m]) > bool 0",
+          "legendFormat": "SeaweedFS not writable: {{collection}}",
           "interval": "1m"
         }
       ],
