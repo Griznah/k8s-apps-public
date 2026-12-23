@@ -1,0 +1,32 @@
+***REMOVED*** NFS 4.1 on purpose: with 4.2, Radarr's imports are copied twice (server-side copy on storage + normal writes).
+***REMOVED*** Inline nfs volumes can't set mountOptions, hence the static PV.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: radarr-nfs-movies
+spec:
+  capacity:
+    storage: 1Ti ***REMOVED*** required field, not enforced for NFS
+  accessModes: ["ReadWriteMany"]
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  mountOptions:
+    - nfsvers=4.1
+  claimRef:
+    namespace: starrs
+    name: radarr-nfs-movies
+  nfs:
+    path: /sxtnpool/files/media/HD_Movies
+    server: 10.0.250.200
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: radarr-nfs-movies
+spec:
+  accessModes: ["ReadWriteMany"]
+  storageClassName: ""
+  volumeName: radarr-nfs-movies
+  resources:
+    requests:
+      storage: 1Ti
