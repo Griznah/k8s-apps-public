@@ -47,10 +47,8 @@ spec:
               mountPath: /dump/qbt
       volumes:
         - name: nfs-storage-movies
-          nfs:
-            path: /sxtnpool/files/media/HD_Movies
-            server: 10.0.250.200
-            readOnly: false
+          persistentVolumeClaim:
+            claimName: radarr-nfs-movies
         - name: nfs-storage-dump-nzb
           nfs:
             path: /dump/nzbget/completed/Movies
