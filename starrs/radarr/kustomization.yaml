@@ -12,4 +12,4 @@ namespace: starrs
 images:
   - name: radarr-image
     newName: ghcr.io/home-operations/radarr
-    newTag: rolling@sha256:413f77b7d1620fab6cf6910f1872d86326d0f18bb6eef9c5c98cdbb497670a2c ***REMOVED*** https://github.com/home-operations/containers/pkgs/container/radarr
+    newTag: rolling@sha256:ea10683a300bada07014f0aced845487aeef8b0956e179b9a183bcfcb7c9ef73 ***REMOVED*** https://github.com/home-operations/containers/pkgs/container/radarr
