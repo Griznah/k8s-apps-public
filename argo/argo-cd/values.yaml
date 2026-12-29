@@ -3,7 +3,7 @@ configs:
     ***REMOVED*** --enable-alpha-plugins --enable-exec required for the ksops exec plugin to load (see repoServer below)
     kustomize.buildOptions: "--enable-helm --enable-alpha-plugins --enable-exec"
     users.anonymous.enabled: "false"
-    timeout.reconciliation: "60s"
+    timeout.reconciliation: "180s"
     url: https://argocd.k8s.example.com
     ***REMOVED*** Velero copies Schedule annotations (incl. ArgoCD tracking-id) onto each Backup it creates, so
     ***REMOVED*** every run is health-checked. Failed Backups live for their TTL (7d–180d) and the built-in
@@ -57,7 +57,6 @@ configs:
       g, admins, role:admin
   params:
     server.insecure: true
-    server.grpc-web: true
     applicationsetcontroller.policy: "create-update"
     ***REMOVED*** cap concurrent renders (helm+kustomize forks) — complements the 1Gi limit.
     ***REMOVED*** NOTE: flat dotted key — chart renders configs.params entries verbatim into argocd-cmd-params-cm
@@ -99,7 +98,7 @@ controller:
       memory: 2Gi ***REMOVED*** peaks near 1Gi when one commit syncs ~20 apps at once
     requests:
       cpu: 200m
-      memory: 256Mi
+      memory: 512Mi
 
 ***REMOVED*** unused — login goes straight to Pocket-ID via configs.cm.oidc.config
 dex:
@@ -113,17 +112,13 @@ notifications:
 redis:
   resources:
     requests:
-      memory: 200Mi
+      memory: 64Mi
       cpu: 100m
     limits:
-      memory: 700Mi
+      memory: 256Mi
 
 repoServer:
   replicas: 1
-  autoscaling:
-    enabled: false
-    minReplicas: 2
-    maxReplicas: 3
   metrics:
     enabled: true
   resources:
@@ -167,10 +162,6 @@ repoServer:
 
 server:
   replicas: 1
-  autoscaling:
-    enabled: false
-    minReplicas: 2
-    maxReplica: 3
   service:
     ***REMOVED*** Backend leg for native gRPC (argocd CLI) via GRPCRoute -> port 443.
     ***REMOVED*** Envoy then speaks plaintext HTTP/2 to argocd-server:8080 (cmux h2=gRPC).
@@ -180,8 +171,8 @@ server:
     enabled: true
   resources:
     limits:
-      memory: 192Mi
+      memory: 256Mi
     requests:
       cpu: 50m
-      memory: 64Mi
+      memory: 128Mi
 
