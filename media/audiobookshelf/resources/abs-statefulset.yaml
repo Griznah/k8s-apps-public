@@ -44,6 +44,8 @@ spec:
               mountPath: /config
             - name: nfs-storage-audiobooks
               mountPath: /audiobooks
+            - name: nfs-storage-audiobooks-norsk
+              mountPath: /norsk
             - name: nfs-storage-podcasts
               mountPath: /podcasts
             - name: nfs-storage-ebooks
@@ -54,6 +56,10 @@ spec:
         - name: nfs-storage-audiobooks
           nfs:
             path: /sxtnpool/files/media/audiobooks
+            server: 10.0.250.200
+        - name: nfs-storage-audiobooks-norsk
+          nfs:
+            path: /sxtnpool/files/media/audiobooks-norsk
             server: 10.0.250.200
         - name: nfs-storage-podcasts
           nfs:
