@@ -36,7 +36,9 @@ spec:
               cg=$(cut -d: -f3 /proc/self/cgroup)
               [ "$cg" != / ] || { echo "expected the pod's cgroup path, got /"; exit 1; }
               mkdir -p "/sys/fs/cgroup$cg/init"
-              echo $$ > "/sys/fs/cgroup$cg/init/cgroup.procs"
+              echo 0 > "/sys/fs/cgroup$cg/init/cgroup.procs" ***REMOVED*** 0 = this shell; Kubernetes turns $$ into $
+              ***REMOVED*** let Docker set limits and see OOM kills per job
+              sed 's/^/+/; s/ / +/g' "/sys/fs/cgroup$cg/cgroup.controllers" > "/sys/fs/cgroup$cg/cgroup.subtree_control"
               mount --make-rshared /
               chown 1000:1000 /runner-data ***REMOVED*** no fsGroup: it would change permissions in Docker's image layers
               rm -f /run/dind/docker.sock /var/run/docker.pid
