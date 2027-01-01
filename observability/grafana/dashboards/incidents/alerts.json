@@ -153,7 +153,7 @@
       "id": 3,
       "type": "state-timeline",
       "title": "Alert history",
-      "description": "The conditions of the five rules in observability/grafana/values.yaml, recalculated from metrics (Unhealthy includes out of sync), so it also covers the time before the rules existed. Update these queries when the rules change. OOM kills and failed syncs stay red for up to 10 minutes.",
+      "description": "The conditions of the six rules in observability/grafana/values.yaml, recalculated from metrics (Unhealthy includes out of sync), so it also covers the time before the rules existed. Update these queries when the rules change. OOM kills and failed syncs stay red for up to 10 minutes.",
       "datasource": {
         "type": "prometheus",
         "uid": "${datasource}"
@@ -213,6 +213,16 @@
           },
           "expr": "max_over_time((\n  count_over_time((\n    sum by(collection)(SeaweedFS_master_volume_layout_writable) == 0\n  )[5m:1m]) >= 5\n)[$__interval:1m]) > bool 0",
           "legendFormat": "SeaweedFS not writable: {{collection}}",
+          "interval": "1m"
+        },
+        {
+          "refId": "F",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max_over_time((\n  count_over_time((\n    max by(pod)(cilium_operator_errors_warnings_total{level=\"ERROR\",subsystem=\"unspecified\"}) > 0\n  )[5m:1m]) >= 5\n)[$__interval:1m]) > bool 0",
+          "legendFormat": "Cilium Gateway: {{pod}}",
           "interval": "1m"
         }
       ],
