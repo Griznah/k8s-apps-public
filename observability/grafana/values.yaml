@@ -235,6 +235,34 @@ alerting:
                 expression: A
                 conditions:
                   - evaluator: { type: gt, params: [0] }
+        ***REMOVED*** If its CRD check times out at startup, cilium-operator logs one error and runs
+        ***REMOVED*** on without its Gateway controller. No metric says so, but the error counter
+        ***REMOVED*** keeps its value until the operator restarts, so this stays firing until fixed.
+        - uid: cilium-operator-gateway
+          title: Cilium Gateway controller may be off
+          condition: C
+          for: 5m
+          noDataState: OK
+          execErrState: Error
+          annotations:
+            summary: '{{ `{{ .Labels.pod }} logged an error and may be running without its Gateway controller: new or changed routes and renewed certificates are ignored. Look for "GatewayAPI" in its log; if it is there, delete the pod.` }}'
+          data:
+            - refId: A
+              relativeTimeRange: { from: 600, to: 0 }
+              datasourceUid: P4169E866C3094E38 ***REMOVED*** VictoriaMetrics
+              model:
+                refId: A
+                instant: true
+                expr: |
+                  max by(pod)(cilium_operator_errors_warnings_total{level="ERROR",subsystem="unspecified"})
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                refId: C
+                type: threshold
+                expression: A
+                conditions:
+                  - evaluator: { type: gt, params: [0] }
 
 sidecar:
   dashboards:
