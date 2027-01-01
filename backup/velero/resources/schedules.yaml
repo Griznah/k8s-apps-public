@@ -33,6 +33,7 @@ spec:
       - ntfy
       - copyparty
       - wowmin
+      - forgejo
       - observability ***REMOVED*** grafana DB (PVC grafana); VM/VL objects ride along, no PV data
     storageLocation: default
     defaultVolumesToFsBackup: false
@@ -56,6 +57,7 @@ spec:
       - ntfy
       - copyparty
       - wowmin
+      - forgejo
       - observability ***REMOVED*** grafana DB (PVC grafana); VM/VL objects ride along, no PV data
     storageLocation: default
     defaultVolumesToFsBackup: false
@@ -79,6 +81,7 @@ spec:
       - ntfy
       - copyparty
       - wowmin
+      - forgejo
       - observability ***REMOVED*** grafana DB (PVC grafana); VM/VL objects ride along, no PV data
     storageLocation: default
     defaultVolumesToFsBackup: false

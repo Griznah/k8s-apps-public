@@ -1,0 +1,25 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - resources/forgejo-runner-namespace.yaml
+  - resources/forgejo-runner-deployment.yaml
+
+generators:
+  - ksops.yaml
+
+***REMOVED*** name gets a content hash, so a config change restarts the runner
+configMapGenerator:
+  - name: forgejo-runner
+    files:
+      - config.yaml
+
+namespace: forgejo-runner
+
+images:
+  - name: runner-image
+    newName: data.forgejo.org/forgejo/runner
+    newTag: 13.3.0@sha256:99467ac759767c1e47088d766dc452d70a64cd737b077e9a374cf97927c2f015 ***REMOVED*** https://code.forgejo.org/forgejo/runner/releases
+  - name: dind-image
+    newName: docker.io/library/docker
+    newTag: 29.10.2-dind@sha256:2e5afaf0dca61bfd7da2939d4d446772b9fdcd2f9da0d18a4613d4a454dfb30c ***REMOVED*** https://hub.docker.com/_/docker

@@ -1,0 +1,126 @@
+***REMOVED*** Workflows get the Docker socket, and dockerd is privileged: anyone who can push
+***REMOVED*** a workflow can get root on the node. Trusted users only.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: forgejo-runner
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate ***REMOVED*** RWO PVC
+  selector:
+    matchLabels:
+      app: forgejo-runner
+  template:
+    metadata:
+      labels:
+        name: forgejo-runner
+        app: forgejo-runner
+        part-of: div
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 960 ***REMOVED*** runner.shutdown_timeout + time for dockerd to stop
+      initContainers:
+        - name: dockerd
+          image: dind-image ***REMOVED*** controlled by Kustomize
+          restartPolicy: Always ***REMOVED*** sidecar: up before the runner starts
+          securityContext:
+            privileged: true
+          ***REMOVED*** Don't use the image's entrypoint. Privileged pods see the node's cgroup root:
+          ***REMOVED*** its dind script would write to Talos's own /init cgroup and run jobs outside
+          ***REMOVED*** this pod's limits. It also opens an unauthenticated API on 0.0.0.0:2375.
+          command:
+            - sh
+            - -euc
+            - |
+              cg=$(cut -d: -f3 /proc/self/cgroup)
+              [ "$cg" != / ] || { echo "expected the pod's cgroup path, got /"; exit 1; }
+              mkdir -p "/sys/fs/cgroup$cg/init"
+              echo $$ > "/sys/fs/cgroup$cg/init/cgroup.procs"
+              mount --make-rshared /
+              chown 1000:1000 /runner-data ***REMOVED*** no fsGroup: it would change permissions in Docker's image layers
+              rm -f /run/dind/docker.sock /var/run/docker.pid
+              exec docker-init -- dockerd --host=unix:///run/dind/docker.sock --group=1000 \
+                --cgroup-parent="$cg/jobs" --mtu="$(cat /sys/class/net/eth0/mtu)"
+          env:
+            - name: DOCKER_HOST
+              value: unix:///run/dind/docker.sock
+          startupProbe:
+            exec:
+              command: ["docker", "version"]
+            failureThreshold: 30
+            periodSeconds: 2
+            timeoutSeconds: 5
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits: ***REMOVED*** covers the jobs too; nodes also run etcd
+              cpu: "4"
+              memory: 8Gi
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/docker
+              subPath: docker
+            - name: data
+              mountPath: /runner-data
+              subPath: runner
+            - name: socket
+              mountPath: /run/dind
+      containers:
+        - name: runner
+          image: runner-image ***REMOVED*** controlled by Kustomize
+          args: ["forgejo-runner", "daemon", "--config", "/etc/forgejo-runner/config.yaml"]
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            seccompProfile:
+              type: RuntimeDefault
+          env:
+            - name: DOCKER_HOST
+              value: unix:///run/dind/docker.sock
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              memory: 512Mi
+          volumeMounts:
+            - name: config
+              mountPath: /etc/forgejo-runner
+            - name: token
+              mountPath: /etc/forgejo-runner-token
+            - name: data ***REMOVED*** actions cache; on the PVC because a full emptyDir evicts the pod
+              mountPath: /data
+              subPath: runner
+            - name: socket
+              mountPath: /run/dind
+      volumes:
+        - name: config
+          configMap:
+            name: forgejo-runner
+        - name: token
+          secret:
+            secretName: forgejo-runner
+        - name: socket
+          emptyDir: {}
+        ***REMOVED*** shortcut: nothing prunes old images, run `docker system prune` by hand (README) until it fills up often
+        - name: data
+          persistentVolumeClaim:
+            claimName: forgejo-runner-data
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: forgejo-runner-data
+spec:
+  accessModes: ["ReadWriteOnce"]
+  storageClassName: "storage-fast"
+  resources:
+    requests:
+      storage: 50Gi

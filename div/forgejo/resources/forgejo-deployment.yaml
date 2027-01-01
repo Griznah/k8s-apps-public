@@ -1,0 +1,104 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: forgejo
+  ***REMOVED*** no sync-wave: WFC StorageClass + higher-wave Deployment deadlocks ArgoCD
+spec:
+  replicas: 1 ***REMOVED*** SQLite is single-writer; never scale
+  strategy:
+    type: Recreate ***REMOVED*** RWO data PVC
+  selector:
+    matchLabels:
+      app: forgejo
+  template:
+    metadata:
+      annotations:
+        backup.velero.io/backup-volumes: data ***REMOVED*** repos, forgejo.db, SSH host key, packages
+      labels:
+        name: forgejo
+        app: forgejo
+        part-of: div
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: forgejo
+          image: forgejo-image ***REMOVED*** controlled by Kustomize
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          ***REMOVED*** FORGEJO__<section>__<KEY> is written into app.ini at every start
+          env:
+            - name: TZ
+              value: Europe/Oslo
+            - name: FORGEJO__server__DOMAIN
+              value: git.k8s.example.com
+            - name: FORGEJO__server__ROOT_URL
+              value: https://git.k8s.example.com/
+            - name: FORGEJO__server__SSH_DOMAIN
+              value: git-ssh.k8s.example.com ***REMOVED*** own LB IP, the gateway only does HTTPS
+            - name: FORGEJO__server__SSH_PORT
+              value: "22" ***REMOVED*** port shown in clone URLs
+            - name: FORGEJO__server__SSH_LISTEN_PORT
+              value: "2222"
+            - name: FORGEJO__security__INSTALL_LOCK
+              value: "true"
+            - name: FORGEJO__service__DISABLE_REGISTRATION
+              value: "true" ***REMOVED*** whoever can push a workflow can get root on a node
+          envFrom:
+            - secretRef:
+                name: forgejo
+          ports:
+            - name: http
+              containerPort: 3000
+            - name: ssh
+              containerPort: 2222
+          startupProbe:
+            httpGet:
+              path: /api/healthz
+              port: http
+            failureThreshold: 60 ***REMOVED*** DB migrations after an upgrade
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /api/healthz
+              port: http
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /api/healthz
+              port: http
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              memory: 2Gi
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/gitea
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: forgejo-data
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: forgejo-data
+spec:
+  accessModes: ["ReadWriteOnce"]
+  storageClassName: "storage-fast"
+  resources:
+    requests:
+      storage: 20Gi
