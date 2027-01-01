@@ -19,6 +19,7 @@ spec:
         part-of: div
     spec:
       automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 960 ***REMOVED*** runner.shutdown_timeout + time for dockerd to stop
       initContainers:
         - name: dockerd
           image: dind-image ***REMOVED*** controlled by Kustomize
@@ -37,6 +38,7 @@ spec:
               mkdir -p "/sys/fs/cgroup$cg/init"
               echo $$ > "/sys/fs/cgroup$cg/init/cgroup.procs"
               mount --make-rshared /
+              chown 1000:1000 /runner-data ***REMOVED*** no fsGroup: it would change permissions in Docker's image layers
               rm -f /run/dind/docker.sock /var/run/docker.pid
               exec docker-init -- dockerd --host=unix:///run/dind/docker.sock --group=1000 \
                 --cgroup-parent="$cg/jobs" --mtu="$(cat /sys/class/net/eth0/mtu)"
@@ -57,8 +59,12 @@ spec:
               cpu: "4"
               memory: 8Gi
           volumeMounts:
-            - name: docker
+            - name: data
               mountPath: /var/lib/docker
+              subPath: docker
+            - name: data
+              mountPath: /runner-data
+              subPath: runner
             - name: socket
               mountPath: /run/dind
       containers:
@@ -89,8 +95,9 @@ spec:
               mountPath: /etc/forgejo-runner
             - name: token
               mountPath: /etc/forgejo-runner-token
-            - name: data
+            - name: data ***REMOVED*** actions cache; on the PVC because a full emptyDir evicts the pod
               mountPath: /data
+              subPath: runner
             - name: socket
               mountPath: /run/dind
       volumes:
@@ -100,20 +107,17 @@ spec:
         - name: token
           secret:
             secretName: forgejo-runner
-        - name: data ***REMOVED*** actions cache, lost on restart
-          emptyDir:
-            sizeLimit: 10Gi
         - name: socket
           emptyDir: {}
         ***REMOVED*** shortcut: nothing prunes old images, run `docker system prune` by hand (README) until it fills up often
-        - name: docker
+        - name: data
           persistentVolumeClaim:
-            claimName: forgejo-runner-docker
+            claimName: forgejo-runner-data
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: forgejo-runner-docker
+  name: forgejo-runner-data
 spec:
   accessModes: ["ReadWriteOnce"]
   storageClassName: "storage-fast"

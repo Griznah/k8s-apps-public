@@ -5,7 +5,8 @@ own LoadBalancer IP, `10.0.50.209:22`. The Actions runner is a separate app,
 `div/forgejo-runner`.
 
 - **State:** everything is on PVC `forgejo-data` (SQLite, repos, LFS, packages, SSH
-  host key). Velero backs it up.
+  host key). Velero backs it up (namespace listed in
+  `backup/velero/resources/schedules.yaml`).
 - **Config:** environment variables in the Deployment, secrets in
   `secrets/forgejo-secret.yaml`. Both are written into `app.ini` at every start.
   Secret changes need a pod delete.
@@ -43,7 +44,10 @@ host comes from `data.forgejo.org`; for anything missing there, write the full
 `https://github.com/...` URL. Repos without `.forgejo/workflows` run their
 `.github/workflows`, so disable Actions on imports that shouldn't build here.
 
-Old images are never removed or refreshed. To clean up the 50Gi volume:
+On restart, a running job gets 15 minutes to finish.
+
+Old images are never removed or refreshed. They share a 50Gi volume with the Actions
+cache. To clean up:
 
 ```bash
 kubectl -n forgejo-runner exec deploy/forgejo-runner -c dockerd -- docker system prune -af
