@@ -1,0 +1,6 @@
+apiVersion: viaduct.ai/v1
+kind: ksops
+metadata:
+  name: ksops-forgejo-runner
+files:
+  - secrets/forgejo-runner-secret.yaml

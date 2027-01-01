@@ -47,6 +47,8 @@ spec:
           - path: "div/metrics-server"
           - path: "div/open-webui"
           - path: "div/azerothcore-discord"
+          - path: "div/forgejo"
+          - path: "div/forgejo-runner"
           - exclude: true
             path: "div/*.disabled"
   syncPolicy:
