@@ -4,6 +4,7 @@ configs:
     kustomize.buildOptions: "--enable-helm --enable-alpha-plugins --enable-exec"
     users.anonymous.enabled: "false"
     timeout.reconciliation: "180s"
+    webhook.maxPayloadSizeMB: "5" ***REMOVED*** /api/webhook is public and not rate limited; default is 50
     url: https://argocd.k8s.example.com
     ***REMOVED*** Velero copies Schedule annotations (incl. ArgoCD tracking-id) onto each Backup it creates, so
     ***REMOVED*** every run is health-checked. Failed Backups live for their TTL (7d–180d) and the built-in
@@ -50,6 +51,9 @@ configs:
       requestedIDTokenClaims:
         groups:
           essential: true
+  secret:
+    ***REMOVED*** resolved from Secret argocd-webhook-github (ksops, secrets/argocd-webhook-github.yaml)
+    githubSecret: $argocd-webhook-github:secret
   rbac:
     ***REMOVED*** groups claim carries Pocket-ID group names; only `admins` gets admin.
     ***REMOVED*** Everyone else authenticates but sees nothing (default policy empty).
