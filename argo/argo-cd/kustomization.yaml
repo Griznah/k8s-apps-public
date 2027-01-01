@@ -2,6 +2,7 @@ resources:
   - resources/namespace.yaml
   - resources/servicemonitors.yaml
   - resources/argocd-gateway-route.yaml ***REMOVED*** internal-gateway HTTPRoute (was network/traefik/resources/argo-gateway-route.yaml)
+  - resources/argocd-webhook-route.yaml ***REMOVED*** public: only POST /api/webhook, for GitHub
   - resources/argocd-grpc-route.yaml ***REMOVED*** GRPCRoute: argocd CLI native gRPC -> svc https port (h2c)
 
 generators:

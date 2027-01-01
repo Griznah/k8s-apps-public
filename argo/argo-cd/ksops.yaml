@@ -5,3 +5,4 @@ metadata:
 files:
   - secrets/argocd-ssh-creds.yaml
   - secrets/argocd-oidc-pocketid.yaml
+  - secrets/argocd-webhook-github.yaml
